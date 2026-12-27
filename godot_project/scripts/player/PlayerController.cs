@@ -1,7 +1,9 @@
 using Godot;
 
 // Player Controller FPS (sistem bersama, bagian Nakata / Anggota 1).
-// Gerak WASD, lari Shift, lompat Space, mouse look (pitch -80 s.d. 80 derajat), senter toggle F.
+// Gerak WASD, lari Shift, lompat Space, mouse look (pitch -80 s.d. 80 derajat),
+// senter toggle F, Esc pause sederhana + lepas mouse.
+// Interaksi E dan HUD dikerjakan di potong berikutnya, belum di sini.
 public partial class PlayerController : CharacterBody3D
 {
 	[Export] public float WalkSpeed = 3.5f;
@@ -11,19 +13,35 @@ public partial class PlayerController : CharacterBody3D
 
 	private Node3D _head;
 	private SpotLight3D _flashlight;
+	private Label _pauseLabel;
 	private float _pitch;
+	private bool _paused;
 	private float _gravity;
 
 	public override void _Ready()
 	{
 		_head = GetNode<Node3D>("Head");
 		_flashlight = GetNode<SpotLight3D>("Head/Camera3D/Flashlight");
+		_pauseLabel = GetNode<Label>("PauseLayer/PauseLabel");
 		_gravity = (float)ProjectSettings.GetSetting("physics/3d/default_gravity");
 		Input.MouseMode = Input.MouseModeEnum.Captured;
 	}
 
 	public override void _UnhandledInput(InputEvent @event)
 	{
+		if (@event.IsActionPressed("pause"))
+		{
+			_paused = !_paused;
+			_pauseLabel.Visible = _paused;
+			Input.MouseMode = _paused
+				? Input.MouseModeEnum.Visible
+				: Input.MouseModeEnum.Captured;
+			return;
+		}
+
+		if (_paused)
+			return;
+
 		// Klik buat nangkap mouse lagi kalau sempat lepas.
 		if (@event is InputEventMouseButton click && click.Pressed
 			&& Input.MouseMode != Input.MouseModeEnum.Captured)
@@ -48,6 +66,9 @@ public partial class PlayerController : CharacterBody3D
 
 	public override void _PhysicsProcess(double delta)
 	{
+		if (_paused)
+			return;
+
 		Vector3 velocity = Velocity;
 
 		if (!IsOnFloor())
@@ -74,4 +95,5 @@ public partial class PlayerController : CharacterBody3D
 		Velocity = velocity;
 		MoveAndSlide();
 	}
+
 }

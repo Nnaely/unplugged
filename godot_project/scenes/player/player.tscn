@@ -26,3 +26,19 @@ spot_angle = 35.0
 
 [node name="RayCast3D" type="RayCast3D" parent="Head/Camera3D"]
 target_position = Vector3(0, 0, -3)
+
+[node name="PauseLayer" type="CanvasLayer" parent="."]
+
+[node name="PauseLabel" type="Label" parent="PauseLayer"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -160.0
+offset_top = -20.0
+offset_right = 160.0
+offset_bottom = 20.0
+horizontal_alignment = 1
+text = "pause - tekan Esc buat lanjut"
