@@ -11,6 +11,10 @@ public partial class PlayerController : CharacterBody3D
 	[Export] public float JumpVelocity = 4.5f;
 	[Export] public float MouseSensitivity = 0.002f;
 
+	// Grup permukaan lantai yang sedang diinjak (surface_wood/stone/metal),
+	// buat suara langkah di sistem audio nanti. Kosong kalau tidak di lantai.
+	public string CurrentSurface { get; private set; } = "";
+
 	private Node3D _head;
 	private SpotLight3D _flashlight;
 	private Label _pauseLabel;
@@ -94,6 +98,28 @@ public partial class PlayerController : CharacterBody3D
 
 		Velocity = velocity;
 		MoveAndSlide();
+		UpdateCurrentSurface();
 	}
 
+	private void UpdateCurrentSurface()
+	{
+		CurrentSurface = "";
+		if (!IsOnFloor())
+			return;
+
+		for (int i = 0; i < GetSlideCollisionCount(); i++)
+		{
+			if (GetSlideCollision(i).GetCollider() is Node collider)
+			{
+				foreach (string group in new[] { "surface_wood", "surface_stone", "surface_metal" })
+				{
+					if (collider.IsInGroup(group))
+					{
+						CurrentSurface = group;
+						return;
+					}
+				}
+			}
+		}
+	}
 }
